@@ -32,7 +32,7 @@ country_map = {
 
 lang_map = {
     '' : '',
-    'French' : u'French (BE) / Français (BE)',
-    'English' : u'English (US)',
-    'Dutch' : u'Dutch / Nederlands',
+    'French' : 'fr_BE',
+    'English' : 'en_US',
+    'Dutch' : 'nl_NL',
 }

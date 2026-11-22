@@ -25,7 +25,8 @@ contact_mapping = {
     'parent_id/id': mapper.m2o(SUPPLIER_PREFIX, 'Company_ID'),
     'email': mapper.val('Contact Email'),
     'name': mapper.concat(' ',  'Contact First Name', 'Contact Last Name'),
-    'title/id': mapper.m2o(TITLE_PREFIX, 'Contact Title'),
+    # res.partner.title left Odoo core; OCA partner_title brings it back as title_id.
+    'title_id/id': mapper.m2o(TITLE_PREFIX, 'Contact Title'),
 }
 
 title_map = {

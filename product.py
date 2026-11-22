@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
 import os
+import re
 import polars as pl
 from fluvo.lib import mapper
 from fluvo.lib.transform import ProductProcessorV10
@@ -106,22 +107,25 @@ line_processor.write_to_file("load.sh", python_exe='', path='', append=True)
 context.pop('update_many2many')
 
 #STEP 6: Product Variant
+def ptav_xmlids(line, state):
+    return ','.join(
+        '%s.%s' % (PT_ATTRIBUTE_VALUE_PREFIX,
+                   re.sub(r'\W', '_', '%s_%s_%s' % (line['ref'], att, line[att])))
+        for att in attribute_list if line.get(att))
+
 product_mapping = {
    'id' : mapper.m2o_map(PRODUCT_PREFIX, mapper.concat('_', 'ref', 'Color', 'Gender', 'Size_H', 'Size_W'), skip=True),
    'barcode' : mapper.val('barcode'),
    'product_tmpl_id/id' : mapper.m2o(TEMPLATE_PREFIX, 'ref'),
-   # Modern (V13+) attribute system: Odoo matches the variant by the attribute
-   # value *names*. The mapper only emits a value when a 'template_id' column is
-   # present, so we expose 'ref' as 'template_id' below.
-   'product_template_attribute_value_ids/id': mapper.m2m_template_attribute_value(
-           PT_ATTRIBUTE_VALUE_PREFIX, 'Color', 'Gender', 'Size_H', 'Size_W'
-       ),
+   # The product_template_attribute_value_xmlid addon gives every template
+   # attribute value the XML id
+   # product_template_attribute_value.<template ref>_<attribute>_<value>,
+   # so the variant can reference its values by external id.
+   'product_template_attribute_value_ids/id': ptav_xmlids,
    'default_code': mapper.val('ref'),
    'standard_price': mapper.num('cost'),
 }
-# Expose 'ref' as 'template_id' so m2m_template_attribute_value emits values.
-product_processor = ProductProcessorV10(product_mapping, dataframe=dataframe,
-    config_file=CONFIG, preprocess=lambda df: df.with_columns(pl.col('ref').alias('template_id')))
+product_processor = ProductProcessorV10(product_mapping, dataframe=dataframe, config_file=CONFIG)
 product_processor.process('data%sproduct.product.csv' % os.sep,
     {'worker': 3, 'batch_size': 25, 'groupby': 'product_tmpl_id/id', 'context': context}, 'set')
 product_processor.write_to_file("load.sh", python_exe='', path='', append=True)

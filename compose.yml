@@ -1,0 +1,16 @@
+# Postgres only; Odoo runs through uv. Works with `podman compose` and `docker compose`.
+services:
+  db:
+    image: docker.io/library/postgres:16
+    environment:
+      POSTGRES_USER: odoo
+      POSTGRES_PASSWORD: odoo
+      POSTGRES_DB: postgres
+    ports:
+      # Host port 5434 so it does not clash with a local Postgres on 5432.
+      - "127.0.0.1:${PGPORT:-5434}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

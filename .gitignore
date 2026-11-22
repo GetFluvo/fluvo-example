@@ -5,3 +5,13 @@
 # Python
 __pycache__/
 *.pyc
+
+# Odoo 20 environment
+/.venv/
+/.odoo/
+/build/
+/odoo-*.log
+*.egg-info/
+/.fluvo_cache/
+/*.log
+/load-once.sh

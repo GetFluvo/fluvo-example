@@ -35,12 +35,12 @@ mapping = {
 # res.partner.category record per value.
 tag_mapping = {
    'id' : mapper.m2o(PARTNER_CATEGORY_PREFIX, 'Tag'),
-   'name' :  mapper.val('Tag'),
+   'name' :  mapper.val('Tag', skip=True),
 }
 
 grade_mapping = {
    'id' : mapper.m2o(PARTNER_CATEGORY_PREFIX, 'Fidelity Grade'),
-   'name' :  mapper.val('Fidelity Grade'),
+   'name' :  mapper.val('Fidelity Grade', skip=True),
 }
 
 #STEP 2 : Read the source file once and process every mapping.

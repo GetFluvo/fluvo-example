@@ -10,12 +10,14 @@ into:
 |-------------------|--------------|--------------------------------------------------|
 | `11.0`            | Odoo 11      | Legacy example (uses `ProductProcessorV10`).     |
 | `18.0` (default)  | Odoo 18      |                                                  |
-| `19.0`            | Odoo 19      | **You are here.** Uses the `json2` protocol.     |
+| `19.0`            | Odoo 19      | Uses the `json2` protocol.                       |
+| `20.0`            | Odoo 20      | **You are here.** Runnable project (uv + OCB).   |
 
 ```sh
 git checkout 18.0   # for an Odoo 18 server (default)
 git checkout 11.0   # for an Odoo 11 server
 git checkout 19.0   # for an Odoo 19 server
+git checkout 20.0   # for an Odoo 20 server
 ```
 
 Odoo 19 connection (json2 + API key)
@@ -44,15 +46,24 @@ it (set `CONFIG = 'conf%sprod_connection.conf' % os.sep`). See the
 [Fluvo configuration guide](https://fluvo.readthedocs.io/en/latest/guides/configuration.html#managing-multiple-environments)
 for details.
 
-Installation
-============
-0) Install fluvo: `pip install fluvo` (or `uv pip install fluvo`)
-1) Create an odoo 19 database named "load" with sale_management, purchase and [product_template_attribute_value_xmlid](https://github.com/GetFluvo/addons/tree/18.0/product_template_attribute_value_xmlid) installed
-2) Check the settings in conf/test_connection.conf (set `protocol = json2` and your `api_key`)
-3) Create users with name and login Thibault and Francois
-4) activate the following lang French (BE) / Français (BE), English, Dutch / Nederlands
+Quick start (Odoo 20)
+=====================
+Odoo 20 comes from OCB (`20.0`) as a uv git dependency; the extra addons
+(`product_template_attribute_value_xmlid`, OCA `partner_title`) come from PyPI. Needs `uv`,
+and `podman` or `docker` (compose) for Postgres (host port 5434). Odoo 20 needs
+PostgreSQL 16 or newer.
 
-Your are good to go
+```sh
+git clone <this repo> && cd fluvo-example   # branch 20.0
+uv sync                      # installs Odoo 20 (OCB) + fluvo (slow the first time)
+./scripts/setup.sh           # Postgres, db "load", users, API key -> conf/test_connection.conf,
+                             # sale_management/purchase/addon via `fluvo module install`, languages
+uv run odoo -c odoo.conf -d load    # Odoo on http://localhost:20069 (admin/admin)
+sh transform.sh && sh load.sh       # in another terminal
+```
+`setup.sh` writes a generated API key into `conf/test_connection.conf`; do not commit it.
+`RESET=1 ./scripts/setup.sh` recreates the database. Languages are loaded with
+`odoo i18n loadlang` because `fluvo module install-languages` currently fails on Odoo 20.
 
 Test
 ====
