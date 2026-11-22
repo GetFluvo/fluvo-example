@@ -1,0 +1,140 @@
+# The whole load, in order. Run it with:   fluvo --flow-file flows.yml
+#   --dry-run          print the resolved plan without touching Odoo
+#   --run products     run only the named flow(s)
+#   --var env=prod     load into another environment (conf/prod_connection.conf)
+version: 1
+
+vars:
+  env: test
+  conn: "conf/{{ vars.env }}_connection.conf"
+
+# Contexts are Python dict literals (True/False), not JSON.
+flows:
+  - name: partners
+    steps:
+      - run: import
+        id: tags
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.category.csv
+          model: res.partner.category
+          headless: true
+      - run: import
+        id: grades
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.category.grade.csv
+          model: res.partner.category
+          headless: true
+      - run: import
+        id: customers
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.csv
+          model: res.partner
+          worker: 2
+          batch_size: 20
+          # write_metadata: keep the source's create_uid / create_date (needs the
+          # import_metadata addon; without it Odoo ignores the two columns).
+          # tz UTC: store the dates as written instead of shifting them from the
+          # importing user's timezone.
+          context: "{'write_metadata': True, 'tz': 'UTC'}"
+          headless: true
+      - run: import
+        id: titles
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.title.csv
+          model: res.partner.title
+          headless: true
+      - run: import
+        id: suppliers
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.supplier.csv
+          model: res.partner
+          headless: true
+      - run: import
+        id: supplier-contacts
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/res.partner.supplier.contact.csv
+          model: res.partner
+          headless: true
+
+  - name: products
+    steps:
+      - run: import
+        id: parent-categories
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.category.parent.csv
+          model: product.category
+          headless: true
+      - run: import
+        id: categories
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.category.csv
+          model: product.category
+          headless: true
+      - run: import
+        id: templates
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.template.csv
+          model: product.template
+          worker: 4
+          batch_size: 10
+          # Variants are imported explicitly below, so Odoo must not create
+          # a default one per template.
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true
+      - run: import
+        id: vendor-prices
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.supplierinfo.csv
+          model: product.supplierinfo
+          worker: 4
+          batch_size: 10
+          groupby: product_tmpl_id/id
+          headless: true
+      - run: import
+        id: attributes
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.attribute.csv
+          model: product.attribute
+          headless: true
+      - run: import
+        id: attribute-values
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.attribute.value.csv
+          model: product.attribute.value
+          worker: 3
+          batch_size: 50
+          groupby: attribute_id/id
+          headless: true
+      - run: import
+        id: attribute-lines
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.template.attribute.line.csv
+          model: product.template.attribute.line
+          batch_size: 25
+          groupby: product_tmpl_id/id
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true
+      - run: import
+        id: variants
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.product.csv
+          model: product.product
+          worker: 3
+          batch_size: 25
+          groupby: product_tmpl_id/id
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true

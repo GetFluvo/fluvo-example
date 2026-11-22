@@ -59,20 +59,32 @@ uv sync                      # installs Odoo 20 (OCB) + fluvo (slow the first ti
 ./scripts/setup.sh           # Postgres, db "load", users, API key -> conf/test_connection.conf,
                              # sale_management/purchase/addon via `fluvo module install`, languages
 uv run odoo -c odoo.conf -d load    # Odoo on http://localhost:20069 (admin/admin)
-sh transform.sh && sh load.sh       # in another terminal
+sh transform.sh && uv run fluvo --flow-file flows.yml   # in another terminal
 ```
 `setup.sh` writes a generated API key into `conf/test_connection.conf`; do not commit it.
 `RESET=1 ./scripts/setup.sh` recreates the database. Languages are loaded with
 `odoo i18n loadlang` because `fluvo module install-languages` currently fails on Odoo 20.
 
-Test
-====
- 
-sh transform.sh
-sh load.sh
+Run the example
+===============
 
-`transform.sh` runs the Python transform scripts, which generate the data CSVs
-into `data/` and (re)generate `load.sh` with the `fluvo import` commands.
-`load.sh` then loads everything into your Odoo database.
+```sh
+sh transform.sh                   # origin/*.csv -> import-ready CSVs in data/
+fluvo --flow-file flows.yml       # load everything, in order
+```
 
-You've all your data into your database
+The transform scripts (`client.py`, `supplier.py`, `product.py`) only build the
+CSVs in `data/`; they never talk to Odoo. What gets loaded, in which order and
+with which options lives in `flows.yml`:
+
+```sh
+fluvo --flow-file flows.yml --dry-run        # print the resolved commands, load nothing
+fluvo --flow-file flows.yml --run products   # run a single flow
+fluvo --flow-file flows.yml --var env=prod   # use conf/prod_connection.conf
+```
+
+Records that Odoo rejects are written to `data/<env>/<model>_fail.csv` with the
+reason in the last column. Re-running the flow is safe: every record has an
+external id, so a second run updates instead of duplicating.
+
+Chatter messages (`supplier_message.py`) are not part of the flow yet.

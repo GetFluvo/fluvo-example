@@ -1,133 +1,116 @@
-# -*- coding: utf-8 -*-
-import os
+"""Products: categories, templates, vendor prices, attributes and variants."""
 import re
-import polars as pl
+
 from fluvo.lib import mapper
 from fluvo.lib.transform import ProductProcessorV10
-from prefix import *
 
-CONFIG = 'conf%stest_connection.conf' % os.sep
-SOURCE = 'origin%sproduct.csv' % os.sep
+from common import ORIGIN, out, write_csv
+from prefix import (
+    ATTRIBUTE_LINE_PREFIX, ATTRIBUTE_PREFIX, ATTRIBUTE_VALUE_PREFIX, CATEGORY_PREFIX,
+    PRODUCT_PREFIX, PT_ATTRIBUTE_VALUE_PREFIX, SUPPLIER_INFO_PREFIX, SUPPLIER_PREFIX,
+    TEMPLATE_PREFIX,
+)
 
-context = {'create_product_product' : False, 'tracking_disable' : True}
+SOURCE = str(ORIGIN / "product.csv")
+ATTRIBUTES = ["Color", "Gender", "Size_H", "Size_W"]
 
-#STEP 1 : Category and Parent Category
-categ_parent_map = {
-    'id' : mapper.m2o(CATEGORY_PREFIX, 'categoy'),
-    'name' : mapper.val('categoy'),
+# STEP 1: categories. The source has one row per variant, so every mapping
+# below yields repeated rows; write_csv keeps each external id once.
+parent_category_mapping = {
+    "id": mapper.m2o(CATEGORY_PREFIX, "categoy"),
+    "name": mapper.val("categoy"),
+}
+category_mapping = {
+    "id": mapper.m2o(CATEGORY_PREFIX, "Sub Category"),
+    "parent_id/id": mapper.m2o(CATEGORY_PREFIX, "categoy"),
+    "name": mapper.val("Sub Category"),
 }
 
-categ_map = {
-    'id' : mapper.m2o(CATEGORY_PREFIX, 'Sub Category'),
-    'parent_id/id' : mapper.m2o(CATEGORY_PREFIX, 'categoy'),
-    'name' : mapper.val('Sub Category'),
+parent_categories = ProductProcessorV10(parent_category_mapping, source_filename=SOURCE,
+                                        separator=",")
+parent_categories.process(out("product.category.parent.csv"), t="set")
+write_csv(parent_categories)
+
+# Read the source once; the other processors reuse the loaded dataframe.
+source = parent_categories.dataframe
+
+categories = ProductProcessorV10(category_mapping, dataframe=source)
+categories.process(out("product.category.csv"), t="set")
+write_csv(categories)
+
+# STEP 2: product templates and their vendor price.
+template_mapping = {
+    "id": mapper.m2o(TEMPLATE_PREFIX, "ref"),
+    "categ_id/id": mapper.m2o(CATEGORY_PREFIX, "Sub Category"),
+    "standard_price": mapper.num("cost"),
+    "list_price": mapper.num("public_price"),
+    "default_code": mapper.val("ref"),
+    "name": mapper.val("name"),
 }
+templates = ProductProcessorV10(template_mapping, dataframe=source)
+templates.process(out("product.template.csv"), t="set")
+write_csv(templates)
 
-# Read the comma-separated source file once; every other processor reuses the
-# loaded dataframe to avoid re-reading the CSV. All commands accumulate in the
-# single load.sh created earlier in this run (append=True everywhere).
-categ_parent_processor = ProductProcessorV10(categ_parent_map, source_filename=SOURCE,
-                                             separator=',', config_file=CONFIG)
-categ_parent_processor.process('data%sproduct.category.parent.csv' % os.sep,
-                               {'model': 'product.category'}, 'set')
-categ_parent_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-
-dataframe = categ_parent_processor.dataframe
-
-categ_processor = ProductProcessorV10(categ_map, dataframe=dataframe, config_file=CONFIG)
-categ_processor.process('data%sproduct.category.csv' % os.sep, {}, 'set')
-categ_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-
-#STEP 2 : Product Template mapping
-template_map = {
- 'id' : mapper.m2o(TEMPLATE_PREFIX, 'ref'),
- 'categ_id/id': mapper.m2o(CATEGORY_PREFIX, 'Sub Category'),
- 'standard_price': mapper.num('cost'),
- 'list_price': mapper.num('public_price'),
- 'default_code': mapper.val('ref'),
- 'name': mapper.val('name'),
+vendor_mapping = {
+    "id": mapper.m2o(SUPPLIER_INFO_PREFIX, "ref"),
+    "partner_id/id": mapper.m2o(SUPPLIER_PREFIX, "vendor"),
+    "price": mapper.num("public_price"),
+    "product_tmpl_id/id": mapper.m2o(TEMPLATE_PREFIX, "ref"),
 }
-template_processor = ProductProcessorV10(template_map, dataframe=dataframe, config_file=CONFIG)
-template_processor.process('data%sproduct.template.csv' % os.sep,
-                           {'worker': 4, 'batch_size': 10, 'context': context}, 'set')
-template_processor.write_to_file("load.sh", python_exe='', path='', append=True)
+vendors = ProductProcessorV10(vendor_mapping, dataframe=source)
+vendors.process(out("product.supplierinfo.csv"), t="set")
+write_csv(vendors)
 
-vendor_map = {
-    'id': mapper.m2o(SUPPLIER_INFO_PREFIX, 'ref'),
-    'partner_id/id': mapper.m2o(SUPPLIER_PREFIX, 'vendor'),
-    'price': mapper.num('public_price'),
-    'product_tmpl_id/id':  mapper.m2o(TEMPLATE_PREFIX, 'ref'),
-}
-vendor_processor = ProductProcessorV10(vendor_map, dataframe=dataframe, config_file=CONFIG)
-vendor_processor.process('data%sproduct.supplierinfo.csv' % os.sep,
-                         {'worker': 4, 'batch_size': 10, 'groupby': 'product_tmpl_id/id',
-                          'context': context}, 'set')
-vendor_processor.write_to_file("load.sh", python_exe='', path='', append=True)
+# STEP 3: one product.attribute per attribute column.
+attributes = ProductProcessorV10({}, dataframe=source)
+attributes.process_attribute_data(ATTRIBUTES, ATTRIBUTE_PREFIX, out("product.attribute.csv"), {})
+write_csv(attributes)
 
-#STEP 3: Attribute List
-attribute_list = ['Color', 'Gender', 'Size_H', 'Size_W']
+# STEP 4: the unique (attribute, value) pairs, with external ids
+# "<ATTRIBUTE_VALUE_PREFIX>.<attribute>_<value>".
+attribute_values = ProductProcessorV10({}, dataframe=source)
+attribute_values.process_attribute_value_data(
+    ATTRIBUTES, ATTRIBUTE_VALUE_PREFIX, ATTRIBUTE_PREFIX,
+    out("product.attribute.value.csv"), {})
+write_csv(attribute_values)
 
-#Generate a csv with the id, name for attribute based on the column
-attribute_processor = ProductProcessorV10({}, dataframe=dataframe, config_file=CONFIG)
-attribute_processor.process_attribute_data(attribute_list, ATTRIBUTE_PREFIX,
-    'data%sproduct.attribute.csv' % os.sep,
-    {'worker': 4, 'batch_size': 10, 'context': context})
-attribute_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-
-#STEP 4: Attribute Value
-# process_attribute_value_data unpivots the attribute columns and collects the
-# unique (attribute, value) pairs into product.attribute.value records. The
-# generated XML ids use "<value_prefix>.<attribute>_<value>", which the
-# attribute lines below reference.
-attribute_value_processor = ProductProcessorV10({}, dataframe=dataframe, config_file=CONFIG)
-attribute_value_processor.process_attribute_value_data(attribute_list,
-    ATTRIBUTE_VALUE_PREFIX, ATTRIBUTE_PREFIX,
-    'data%sproduct.attribute.value.csv' % os.sep,
-    {'worker': 3, 'batch_size': 50, 'context': context, 'groupby': 'attribute_id/id'})
-attribute_value_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-
-#STEP 5: Attribute Value Line
-# One product.template.attribute.line per (product template, attribute). The
-# source attribute columns are unpivoted (m2m=True) so that 'm2m_source_column'
-# holds the attribute name and 'm2m_source_value' the attribute value.
-context['update_many2many'] = True
+# STEP 5: one product.template.attribute.line per (template, attribute).
+# m2m=True unpivots the attribute columns: 'm2m_source_column' holds the
+# attribute name and 'm2m_source_value' its value. A template has one row per
+# variant here, so write_csv merges the values of the rows sharing a line id.
 line_mapping = {
-   #XML_ID is product external_id (ref) + attribute name
-   'id' : mapper.m2o_map(ATTRIBUTE_LINE_PREFIX, mapper.concat_mapper_all('_', mapper.val('m2m_source_column'), mapper.val('ref'))),
-   'product_tmpl_id/id' :  mapper.m2o(TEMPLATE_PREFIX, 'ref'),
-   'attribute_id/id' : mapper.m2o(ATTRIBUTE_PREFIX, 'm2m_source_column'),
-   'value_ids/id' : mapper.m2o_map(ATTRIBUTE_VALUE_PREFIX, mapper.concat('_', 'm2m_source_column', 'm2m_source_value')),
+    "id": mapper.m2o_map(ATTRIBUTE_LINE_PREFIX, mapper.concat_mapper_all(
+        "_", mapper.val("m2m_source_column"), mapper.val("ref"))),
+    "product_tmpl_id/id": mapper.m2o(TEMPLATE_PREFIX, "ref"),
+    "attribute_id/id": mapper.m2o(ATTRIBUTE_PREFIX, "m2m_source_column"),
+    "value_ids/id": mapper.m2o_map(ATTRIBUTE_VALUE_PREFIX, mapper.concat(
+        "_", "m2m_source_column", "m2m_source_value")),
 }
+lines = ProductProcessorV10(line_mapping, dataframe=source)
+lines.process(out("product.template.attribute.line.csv"), t="set",
+              m2m=True, m2m_columns=ATTRIBUTES)
+write_csv(lines, merge=["value_ids/id"])
 
-line_processor = ProductProcessorV10(line_mapping, dataframe=dataframe, config_file=CONFIG)
-line_processor.process('data%sproduct.template.attribute.line.csv' % os.sep,
-    {'worker': 1, 'batch_size': 25, 'context': dict(context), 'groupby': 'product_tmpl_id/id'},
-    'set', m2m=True, m2m_columns=attribute_list)
-line_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-context.pop('update_many2many')
 
-#STEP 6: Product Variant
-def ptav_xmlids(line, state):
-    return ','.join(
-        '%s.%s' % (PT_ATTRIBUTE_VALUE_PREFIX,
-                   re.sub(r'\W', '_', '%s_%s_%s' % (line['ref'], att, line[att])))
-        for att in attribute_list if line.get(att))
+# STEP 6: variants. The product_template_attribute_value_xmlid addon gives every
+# template attribute value the external id
+# product_template_attribute_value.<template ref>_<attribute>_<value>,
+# so a variant can name its values without looking up database ids.
+def template_attribute_values(line, state):
+    return ",".join(
+        "%s.%s" % (PT_ATTRIBUTE_VALUE_PREFIX,
+                   re.sub(r"\W", "_", "%s_%s_%s" % (line["ref"], attribute, line[attribute])))
+        for attribute in ATTRIBUTES if line.get(attribute))
 
-product_mapping = {
-   'id' : mapper.m2o_map(PRODUCT_PREFIX, mapper.concat('_', 'ref', 'Color', 'Gender', 'Size_H', 'Size_W'), skip=True),
-   'barcode' : mapper.val('barcode'),
-   'product_tmpl_id/id' : mapper.m2o(TEMPLATE_PREFIX, 'ref'),
-   # The product_template_attribute_value_xmlid addon gives every template
-   # attribute value the XML id
-   # product_template_attribute_value.<template ref>_<attribute>_<value>,
-   # so the variant can reference its values by external id.
-   'product_template_attribute_value_ids/id': ptav_xmlids,
-   'default_code': mapper.val('ref'),
-   'standard_price': mapper.num('cost'),
+
+variant_mapping = {
+    "id": mapper.m2o_map(PRODUCT_PREFIX, mapper.concat("_", "ref", *ATTRIBUTES), skip=True),
+    "barcode": mapper.val("barcode"),
+    "product_tmpl_id/id": mapper.m2o(TEMPLATE_PREFIX, "ref"),
+    "product_template_attribute_value_ids/id": template_attribute_values,
+    "default_code": mapper.val("ref"),
+    "standard_price": mapper.num("cost"),
 }
-product_processor = ProductProcessorV10(product_mapping, dataframe=dataframe, config_file=CONFIG)
-product_processor.process('data%sproduct.product.csv' % os.sep,
-    {'worker': 3, 'batch_size': 25, 'groupby': 'product_tmpl_id/id', 'context': context}, 'set')
-product_processor.write_to_file("load.sh", python_exe='', path='', append=True)
-
-print('Product Done')
+variants = ProductProcessorV10(variant_mapping, dataframe=source)
+variants.process(out("product.product.csv"), t="set")
+write_csv(variants)
