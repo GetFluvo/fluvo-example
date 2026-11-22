@@ -165,3 +165,32 @@ flows:
           # re-run skips the messages that already exist instead of updating them.
           skip_existing: true
           headless: true
+
+  # Translated products with an image gallery (needs website_sale for
+  # product.image and is_published).
+  - name: webshop
+    steps:
+      - run: import
+        id: garment-categories
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.category.garment.csv
+          model: product.category
+          headless: true
+      - run: import
+        id: garments
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.template.garment.csv
+          model: product.template
+          # The name@fr_BE / name@nl_NL columns are written in a pass per language.
+          batch_size: 4
+          headless: true
+      - run: import
+        id: gallery
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.image.csv
+          model: product.image
+          batch_size: 4
+          headless: true

@@ -74,7 +74,7 @@ fluvo --flow-file flows.yml       # load everything, in order
 ```
 
 The transform scripts (`client.py`, `supplier.py`, `supplier_message.py`,
-`product.py`) only build the
+`product.py`, `garment.py`) only build the
 CSVs in `data/`; they never talk to Odoo. What gets loaded, in which order and
 with which options lives in `flows.yml`:
 
@@ -87,6 +87,18 @@ fluvo --flow-file flows.yml --var env=prod   # use conf/prod_connection.conf
 Records that Odoo rejects are written to `data/<env>/<model>_fail.csv` with the
 reason in the last column. Re-running the flow is safe: every record has an
 external id, so a second run updates instead of duplicating.
+
+What each flow shows:
+
+| Flow | Script | Shows |
+|------|--------|-------|
+| `partners` | `client.py`, `supplier.py` | many2many tags, images, parent/child contacts, original author and creation date |
+| `products` | `product.py` | 622 templates with 999 variants over four attributes, vendor prices |
+| `chatter` | `supplier_message.py` | e-mails on the supplier's chatter, with PDF attachments inside the messages |
+| `webshop` | `garment.py` | translated names and descriptions (`name@fr_BE`), a gallery of images per product, published on the web shop |
+
+The garment photos in `origin/img/garments/` are from Burst by Shopify; see
+`origin/img/garments/SOURCES.md`.
 
 Addons the example relies on (all installed by `scripts/setup.sh`, from PyPI):
 
