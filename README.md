@@ -73,7 +73,8 @@ sh transform.sh                   # origin/*.csv -> import-ready CSVs in data/
 fluvo --flow-file flows.yml       # load everything, in order
 ```
 
-The transform scripts (`client.py`, `supplier.py`, `product.py`) only build the
+The transform scripts (`client.py`, `supplier.py`, `supplier_message.py`,
+`product.py`) only build the
 CSVs in `data/`; they never talk to Odoo. What gets loaded, in which order and
 with which options lives in `flows.yml`:
 
@@ -87,4 +88,11 @@ Records that Odoo rejects are written to `data/<env>/<model>_fail.csv` with the
 reason in the last column. Re-running the flow is safe: every record has an
 external id, so a second run updates instead of duplicating.
 
-Chatter messages (`supplier_message.py`) are not part of the flow yet.
+Addons the example relies on (all installed by `scripts/setup.sh`, from PyPI):
+
+| Addon | Why |
+|-------|-----|
+| `product_template_attribute_value_xmlid` | predictable external ids for variant attribute values |
+| `partner_title` (OCA) | contact titles, which left Odoo core |
+| `import_metadata` | keep the source's `create_uid` / `create_date` (context `write_metadata`) |
+| `import_res_id` | attach chatter messages and files to a record by external id (`res_external_id`) |

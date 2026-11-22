@@ -29,6 +29,12 @@ dependencies = [
     "odoo-addon-product_template_attribute_value_xmlid==20.0.*",
     # OCA/partner-contact: brings back res.partner.title, removed from Odoo core.
     "odoo-addon-partner_title==20.0.*",
+    # Keep create_uid / create_date / write_uid / write_date from the source
+    # (context key 'write_metadata', admin only).
+    "odoo-addon-import_metadata==20.0.*",
+    # res_external_id on mail.message and ir.attachment: link chatter to a
+    # record by its external id.
+    "odoo-addon-import_res_id==20.0.*",
 ]
 # `addons/` is for this project's own addons; third-party addons come from PyPI.
 addons_dirs = ["addons"]

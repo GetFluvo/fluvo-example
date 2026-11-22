@@ -138,3 +138,30 @@ flows:
           groupby: product_tmpl_id/id
           context: "{'create_product_product': False, 'tracking_disable': True}"
           headless: true
+
+  # Needs the import_res_id addon (res_external_id). Run after `partners`:
+  # the messages point at the suppliers and their contacts.
+  - name: chatter
+    steps:
+      - run: import
+        id: attachments
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/ir.attachment.csv
+          model: ir.attachment
+          # File content travels base64-encoded inside the rows: keep batches small.
+          batch_size: 5
+          skip_existing: true
+          headless: true
+      - run: import
+        id: messages
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mail.message.csv
+          model: mail.message
+          # tz UTC: store `date` as written in the file.
+          context: "{'tz': 'UTC'}"
+          # Odoo only lets administrators rewrite a message's record link, so a
+          # re-run skips the messages that already exist instead of updating them.
+          skip_existing: true
+          headless: true

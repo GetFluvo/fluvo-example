@@ -3,3 +3,4 @@ rm -rf data
 python client.py
 python supplier.py
 python product.py
+python supplier_message.py

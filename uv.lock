@@ -702,6 +702,8 @@ source = { editable = "." }
 dependencies = [
     { name = "fluvo", extra = ["excel", "flows", "images"] },
     { name = "odoo" },
+    { name = "odoo-addon-import-metadata" },
+    { name = "odoo-addon-import-res-id" },
     { name = "odoo-addon-partner-title" },
     { name = "odoo-addon-product-template-attribute-value-xmlid" },
 ]
@@ -710,6 +712,8 @@ dependencies = [
 requires-dist = [
     { name = "fluvo", extras = ["excel", "flows", "images"], git = "https://github.com/GetFluvo/fluvo?branch=master" },
     { name = "odoo", git = "https://github.com/OCA/OCB?branch=20.0" },
+    { name = "odoo-addon-import-metadata", specifier = "==20.0.*" },
+    { name = "odoo-addon-import-res-id", specifier = "==20.0.*" },
     { name = "odoo-addon-partner-title", specifier = "==20.0.*" },
     { name = "odoo-addon-product-template-attribute-value-xmlid", specifier = "==20.0.*" },
 ]
@@ -1550,6 +1554,28 @@ dependencies = [
     { name = "xlrd" },
     { name = "xlsxwriter" },
     { name = "zeep" },
+]
+
+[[package]]
+name = "odoo-addon-import-metadata"
+version = "20.0.1.0.0.1"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "odoo" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/2f/f6/599c3c7a103cbbff62ec722a35354ccb1689ab7c92c1cf77f030b8470457/odoo_addon_import_metadata-20.0.1.0.0.1-py3-none-any.whl", hash = "sha256:e6c544e6b1076de793e00e3e5cde5146fd864d415ecd298eb134a532a2c8779f", size = 35231, upload-time = "2026-11-22T20:17:00.764Z" },
+]
+
+[[package]]
+name = "odoo-addon-import-res-id"
+version = "20.0.1.0.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "odoo" },
+]
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/c5/78/5230357474b50989f2808f7515331f282577984deb6f9974c518fdd0516e/odoo_addon_import_res_id-20.0.1.0.0-py3-none-any.whl", hash = "sha256:1e6337c91cbc4fb847eb90671c5cb14d1aa25d0292da64b2fcab89fc2aa4f966", size = 26258, upload-time = "2026-11-22T20:17:01.985Z" },
 ]
 
 [[package]]
