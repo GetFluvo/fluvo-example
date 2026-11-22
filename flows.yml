@@ -38,6 +38,8 @@ flows:
           # import_metadata addon; without it Odoo ignores the two columns).
           # tz UTC: store the dates as written instead of shifting them from the
           # importing user's timezone.
+          # No "Contact created" message appears in the chatter: fluvo imports
+          # with mail tracking disabled by default (--tracking-enable turns it on).
           context: "{'write_metadata': True, 'tz': 'UTC'}"
           headless: true
       - run: import
