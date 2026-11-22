@@ -1,0 +1,13 @@
+Employee No;First Name;Last Name;Job;Department;Parent Department;Manager No;Work Email;Login;Photo
+E001;Thibault;Francois;Managing Director;Management;;;thibault@example.com;thibault;employee_al-image.jpg
+E002;Francois;Dupont;Sales Director;Sales;Management;E001;francois@example.com;francois;employee_chs-image.jpg
+E003;Lotte;Peeters;Purchasing Manager;Purchasing;Management;E001;lotte.peeters@example.com;;employee_fme-image.jpg
+E004;Emma;Janssens;Account Manager;Sales Benelux;Sales;E002;emma.janssens@example.com;;employee_jep-image.jpg
+E005;Noah;De Smet;Account Manager;Sales Benelux;Sales;E002;noah.desmet@example.com;;employee_jgo-image.jpg
+E006;Camille;Lambert;Account Manager;Sales France;Sales;E002;camille.lambert@example.com;;employee_ngh-image.jpg
+E007;Lucas;Martin;Buyer;Purchasing;Management;E003;lucas.martin@example.com;;employee_niv-image.jpg
+E008;Sanne;Willems;Web Shop Manager;E-commerce;Sales;E002;sanne.willems@example.com;;employee_stw-image.jpg
+E009;Arthur;Claes;Content Editor;E-commerce;Sales;E008;arthur.claes@example.com;;employee_vad-image.jpg
+E010;Mila;Jacobs;Warehouse Lead;Logistics;Management;E001;mila.jacobs@example.com;;employee_fp-image.jpg
+E011;Finn;Maes;Warehouse Operator;Logistics;Management;E010;finn.maes@example.com;;employee_fpi-image.jpg
+E012;Louise;Goossens;Warehouse Operator;Logistics;Management;E010;louise.goossens@example.com;;employee_dzc-image.jpg

@@ -62,8 +62,7 @@ uv run odoo -c odoo.conf -d load    # Odoo on http://localhost:20069 (admin/admi
 sh transform.sh && uv run fluvo --flow-file flows.yml   # in another terminal
 ```
 `setup.sh` writes a generated API key into `conf/test_connection.conf`; do not commit it.
-`RESET=1 ./scripts/setup.sh` recreates the database. Languages are loaded with
-`odoo i18n loadlang` because `fluvo module install-languages` currently fails on Odoo 20.
+`RESET=1 ./scripts/setup.sh` recreates the database.
 
 Run the example
 ===============
@@ -74,7 +73,7 @@ fluvo --flow-file flows.yml       # load everything, in order
 ```
 
 The transform scripts (`client.py`, `supplier.py`, `supplier_message.py`,
-`product.py`, `garment.py`) only build the
+`product.py`, `garment.py`, `employee.py`) only build the
 CSVs in `data/`; they never talk to Odoo. What gets loaded, in which order and
 with which options lives in `flows.yml`:
 
@@ -95,6 +94,7 @@ What each flow shows:
 | `partners` | `client.py`, `supplier.py` | many2many tags, images, parent/child contacts, original author and creation date |
 | `products` | `product.py` | 622 templates with 999 variants over four attributes, vendor prices |
 | `chatter` | `supplier_message.py` | e-mails on the supplier's chatter, with PDF attachments inside the messages |
+| `employees` | `employee.py` | departments and an org chart: records that refer to each other, loaded in two passes (`deferred_fields`) |
 | `webshop` | `garment.py` | translated names and descriptions (`name@fr_BE`), a gallery of images per product, published on the web shop |
 
 The garment photos in `origin/img/garments/` are from Burst by Shopify; see

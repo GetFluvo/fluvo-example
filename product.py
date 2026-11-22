@@ -2,7 +2,7 @@
 import re
 
 from fluvo.lib import mapper
-from fluvo.lib.transform import ProductProcessorV10
+from fluvo.lib.transform import ProductProcessor
 
 from common import ORIGIN, out, write_csv
 from prefix import (
@@ -26,7 +26,7 @@ category_mapping = {
     "name": mapper.val("Sub Category"),
 }
 
-parent_categories = ProductProcessorV10(parent_category_mapping, source_filename=SOURCE,
+parent_categories = ProductProcessor(parent_category_mapping, source_filename=SOURCE,
                                         separator=",")
 parent_categories.process(out("product.category.parent.csv"), t="set")
 write_csv(parent_categories)
@@ -34,7 +34,7 @@ write_csv(parent_categories)
 # Read the source once; the other processors reuse the loaded dataframe.
 source = parent_categories.dataframe
 
-categories = ProductProcessorV10(category_mapping, dataframe=source)
+categories = ProductProcessor(category_mapping, dataframe=source)
 categories.process(out("product.category.csv"), t="set")
 write_csv(categories)
 
@@ -47,7 +47,7 @@ template_mapping = {
     "default_code": mapper.val("ref"),
     "name": mapper.val("name"),
 }
-templates = ProductProcessorV10(template_mapping, dataframe=source)
+templates = ProductProcessor(template_mapping, dataframe=source)
 templates.process(out("product.template.csv"), t="set")
 write_csv(templates)
 
@@ -57,18 +57,18 @@ vendor_mapping = {
     "price": mapper.num("public_price"),
     "product_tmpl_id/id": mapper.m2o(TEMPLATE_PREFIX, "ref"),
 }
-vendors = ProductProcessorV10(vendor_mapping, dataframe=source)
+vendors = ProductProcessor(vendor_mapping, dataframe=source)
 vendors.process(out("product.supplierinfo.csv"), t="set")
 write_csv(vendors)
 
 # STEP 3: one product.attribute per attribute column.
-attributes = ProductProcessorV10({}, dataframe=source)
+attributes = ProductProcessor({}, dataframe=source)
 attributes.process_attribute_data(ATTRIBUTES, ATTRIBUTE_PREFIX, out("product.attribute.csv"), {})
 write_csv(attributes)
 
 # STEP 4: the unique (attribute, value) pairs, with external ids
 # "<ATTRIBUTE_VALUE_PREFIX>.<attribute>_<value>".
-attribute_values = ProductProcessorV10({}, dataframe=source)
+attribute_values = ProductProcessor({}, dataframe=source)
 attribute_values.process_attribute_value_data(
     ATTRIBUTES, ATTRIBUTE_VALUE_PREFIX, ATTRIBUTE_PREFIX,
     out("product.attribute.value.csv"), {})
@@ -86,7 +86,7 @@ line_mapping = {
     "value_ids/id": mapper.m2o_map(ATTRIBUTE_VALUE_PREFIX, mapper.concat(
         "_", "m2m_source_column", "m2m_source_value")),
 }
-lines = ProductProcessorV10(line_mapping, dataframe=source)
+lines = ProductProcessor(line_mapping, dataframe=source)
 lines.process(out("product.template.attribute.line.csv"), t="set",
               m2m=True, m2m_columns=ATTRIBUTES)
 write_csv(lines, merge=["value_ids/id"])
@@ -111,6 +111,6 @@ variant_mapping = {
     "default_code": mapper.val("ref"),
     "standard_price": mapper.num("cost"),
 }
-variants = ProductProcessorV10(variant_mapping, dataframe=source)
+variants = ProductProcessor(variant_mapping, dataframe=source)
 variants.process(out("product.product.csv"), t="set")
 write_csv(variants)

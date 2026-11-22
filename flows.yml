@@ -194,3 +194,34 @@ flows:
           model: product.image
           batch_size: 4
           headless: true
+
+  # Departments and employees refer to themselves (parent department, manager).
+  - name: employees
+    steps:
+      - run: import
+        id: departments
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/hr.department.csv
+          model: hr.department
+          # A department's parent is in the same file, possibly further down:
+          # create the records first, set parent_id in a second pass.
+          deferred_fields: parent_id
+          headless: true
+      - run: import
+        id: jobs
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/hr.job.csv
+          model: hr.job
+          headless: true
+      - run: import
+        id: staff
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/hr.employee.csv
+          model: hr.employee
+          batch_size: 5
+          # Same for the manager, who is another employee in this file.
+          deferred_fields: parent_id
+          headless: true

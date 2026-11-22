@@ -673,7 +673,7 @@ wheels = [
 [[package]]
 name = "fluvo"
 version = "0.1.0"
-source = { git = "https://github.com/GetFluvo/fluvo?branch=master#73a0396119d60dc777e5a774d30a9128dbbc186a" }
+source = { git = "https://github.com/GetFluvo/fluvo?branch=master#a3fca84b683352a5b82d304451ac611cf5ed4b73" }
 dependencies = [
     { name = "click" },
     { name = "httpx" },

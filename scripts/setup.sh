@@ -38,9 +38,6 @@ until uv run python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:
 done
 
 uv run fluvo module install --connection-file "$CONF" \
-    -m sale_management,purchase,website_sale,product_template_attribute_value_xmlid,partner_title,import_metadata,import_res_id
-# `fluvo module install-languages` currently fails against Odoo 20 over json2
-# (create() returns a list there, so lang_install receives [[id]] -> "unhashable type: 'list'"),
-# so languages are loaded with Odoo's own CLI. Swap back once fluvo fixes it.
-$ODOO i18n loadlang -c odoo.conf -d load -l fr_BE en_US nl_NL
+    -m sale_management,purchase,website_sale,hr,product_template_attribute_value_xmlid,partner_title,import_metadata,import_res_id
+uv run fluvo module install-languages --connection-file "$CONF" -l fr_BE,en_US,nl_NL
 echo "setup done"
