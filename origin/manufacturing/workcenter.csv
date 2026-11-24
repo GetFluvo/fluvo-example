@@ -1,0 +1,4 @@
+code;name;cost_hour;efficiency;setup_minutes;cleanup_minutes
+CUT;Cutting table;38,00;100;10;5
+SEW;Sewing line;32,50;90;5;5
+FIN;Finishing and pressing;28,00;100;0;5

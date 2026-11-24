@@ -38,6 +38,9 @@ until uv run python -c "import urllib.request as u; u.urlopen('http://127.0.0.1:
 done
 
 uv run fluvo module install --connection-file "$CONF" \
-    -m sale_management,purchase,website_sale,hr,product_template_attribute_value_xmlid,partner_title,import_metadata,import_res_id
+    -m sale_management,purchase,website_sale,hr,mrp,product_template_attribute_value_xmlid,partner_title,import_metadata,import_res_id
 uv run fluvo module install-languages --connection-file "$CONF" -l fr_BE,en_US,nl_NL
+
+# 4) settings the manufacturing flow relies on (lots / serials, work orders)
+$ODOO shell -c odoo.conf -d load --no-http < scripts/enable_features.py
 echo "setup done"

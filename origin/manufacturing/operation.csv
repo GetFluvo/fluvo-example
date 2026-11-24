@@ -1,0 +1,6 @@
+bom;sequence;operation;workcenter;minutes
+BOM-JACKET;10;Cutting;CUT;12
+BOM-JACKET;20;Sewing;SEW;45
+BOM-JACKET;30;Finishing;FIN;10
+BOM-TEE;10;Cutting;CUT;4
+BOM-TEE;20;Sewing;SEW;14

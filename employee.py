@@ -14,10 +14,6 @@ from prefix import DEPARTMENT_PREFIX, EMPLOYEE_PREFIX, JOB_PREFIX
 SOURCE = str(ORIGIN / "employee.csv")
 
 department_mapping = {
-    "id": mapper.m2o(DEPARTMENT_PREFIX, "Parent Department"),
-    "name": mapper.val("Parent Department"),
-}
-department_mapping = {
     "id": mapper.m2o(DEPARTMENT_PREFIX, "Department"),
     "name": mapper.val("Department"),
     # The parent may come after its child in the file: see deferred_fields

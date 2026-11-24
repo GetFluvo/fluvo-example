@@ -95,6 +95,7 @@ What each flow shows:
 | `products` | `product.py` | 622 templates with 999 variants over four attributes, vendor prices |
 | `chatter` | `supplier_message.py` | e-mails on the supplier's chatter, with PDF attachments inside the messages |
 | `employees` | `employee.py` | departments and an org chart: records that refer to each other, loaded in two passes (`deferred_fields`) |
+| `manufacturing` | `manufacturing.py` | bills of materials with operations and work centers, a BoM line for one variant only, lot and serial tracking, and opening stock that is applied on import (`inventory_quantity_auto_apply`, no "Apply" button) |
 | `webshop` | `garment.py` | translated names and descriptions (`name@fr_BE`), a gallery of images per product, published on the web shop |
 
 The garment photos in `origin/img/garments/` are from Burst by Shopify; see

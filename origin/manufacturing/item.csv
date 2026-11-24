@@ -1,0 +1,8 @@
+ref;name;uom;cost;price;tracking;sizes
+C-CANVAS;Cotton canvas 340 g, navy;m;6,80;;lot;
+C-JERSEY;Cotton jersey 180 g, red;m;4,20;;lot;
+C-RIB;Rib trim, white;m;2,10;;;
+C-BUTTON;Brass shank button 20 mm;pcs;0,18;;;
+C-THREAD;Polyester sewing thread, 5000 m cone;pcs;3,50;;;
+C-LABEL;Woven neck label;pcs;0,05;;;
+M-CHORE-JACKET;Canvas chore jacket;pcs;31,50;129,00;serial;S,M,L

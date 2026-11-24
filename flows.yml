@@ -227,3 +227,94 @@ flows:
           # Same for the manager, who is another employee in this file.
           deferred_fields: parent_id
           headless: true
+
+  # Bills of materials with operations, lot / serial tracking and opening stock.
+  # Run after `products` (the size attribute) and `webshop` (the T-shirt that
+  # gets a BoM). Needs mrp.
+  - name: manufacturing
+    steps:
+      - run: import
+        id: items
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.template.manufacturing.csv
+          model: product.template
+          # Tracked products are storable; variants are imported explicitly below.
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true
+      - run: import
+        id: size-lines
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.template.attribute.line.manufacturing.csv
+          model: product.template.attribute.line
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true
+      - run: import
+        id: item-variants
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/product.product.manufacturing.csv
+          model: product.product
+          context: "{'create_product_product': False, 'tracking_disable': True}"
+          headless: true
+      - run: import
+        id: workcenters
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mrp.workcenter.csv
+          model: mrp.workcenter
+          headless: true
+      - run: import
+        id: boms
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mrp.bom.csv
+          model: mrp.bom
+          headless: true
+      - run: import
+        id: operations
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mrp.routing.workcenter.csv
+          model: mrp.routing.workcenter
+          # Before the BoM lines: a line names the operation that consumes it.
+          headless: true
+      - run: import
+        id: bom-lines
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mrp.bom.line.csv
+          model: mrp.bom.line
+          headless: true
+      - run: import
+        id: lots
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/stock.lot.csv
+          model: stock.lot
+          headless: true
+      - run: import
+        id: stock
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/stock.quant.csv
+          model: stock.quant
+          # The column is inventory_quantity_auto_apply, not inventory_quantity:
+          # Odoo sets the counted quantity and applies it in the same call, so
+          # the stock is on hand right away and nobody has to press "Apply".
+          # inventory_quantity alone would leave a pending count on every quant.
+          # Odoo does not allow rewriting the product, location or lot of a
+          # quant that exists, so a re-run skips the quants already loaded...
+          skip_existing: true
+          headless: true
+      - run: import
+        id: recount
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/stock.quant.count.csv
+          model: stock.quant
+          # ...and this step, with the id and the quantity only, corrects them:
+          # a changed quantity is posted as a new inventory adjustment, an
+          # unchanged one does nothing.
+          headless: true
