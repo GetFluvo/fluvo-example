@@ -5,6 +5,9 @@ database id, which an import file cannot know. The import_res_id addon adds
 `res_external_id`, so the target is named by its external id like any other
 relation. Attachments are loaded first; the messages then list them in
 `attachment_ids/id`, which puts each file inside its message in the chatter.
+
+Planned activities (to-dos, calls) on the suppliers use the same
+`res_external_id` column.
 """
 from datetime import datetime
 
@@ -14,7 +17,7 @@ from fluvo.lib.transform import Processor
 
 from common import ORIGIN, out, write_csv
 from prefix import (
-    ATTACHMENT_PREFIX, MESSAGE_PREFIX, SUPPLIER_CONTACT_PREFIX, SUPPLIER_PREFIX,
+    ACTIVITY_PREFIX, ATTACHMENT_PREFIX, MESSAGE_PREFIX, SUPPLIER_CONTACT_PREFIX, SUPPLIER_PREFIX,
 )
 
 SOURCE = str(ORIGIN / "message.csv")
@@ -61,3 +64,25 @@ write_csv(attachments)
 messages = Processor(message_mapping, dataframe=attachments.dataframe)
 messages.process(out("mail.message.csv"))
 write_csv(messages)
+
+# Activities: what still has to be done for a supplier, by whom and when.
+activity_type_map = {
+    "To-Do": "mail.mail_activity_data_todo",
+    "Call": "mail.mail_activity_data_call",
+    "Email": "mail.mail_activity_data_email",
+    "Meeting": "mail.mail_activity_data_meeting",
+}
+activity_mapping = {
+    "id": mapper.m2o(ACTIVITY_PREFIX, "ref"),
+    "res_external_id": mapper.m2o(SUPPLIER_PREFIX, "Company_ID"),
+    "activity_type_id/id": mapper.map_val(activity_type_map, "type"),
+    "summary": mapper.val("summary"),
+    "note": mapper.val("note", postprocess=lambda x: "<p>%s</p>" % x if x else ""),
+    "date_deadline": mapper.val("deadline"),
+    # The assignee is found by login (the users are created by setup.sh).
+    "user_id": mapper.val("assigned"),
+}
+activities = Processor(activity_mapping, source_filename=str(ORIGIN / "activity.csv"),
+                       schema_overrides={"deadline": pl.String})
+activities.process(out("mail.activity.csv"))
+write_csv(activities)

@@ -1,0 +1,7 @@
+ref;Company_ID;type;summary;note;deadline;assigned
+A001;COM15602;To-Do;Chase delivery date for PO00111;Supplier promised a date by e-mail, none received yet.;2026-11-10;thibault
+A002;COM15602;Call;Negotiate 2027 price list;;2027-01-15;francois
+A003;COM12639;Email;Send corrected PO287;Quantity on line 3 was wrong.;2026-12-03;thibault
+A004;COM20695;Meeting;Yearly supplier review;Bring the quality figures for 2026.;2027-02-09;francois
+A005;COM20695;To-Do;Request new certificate of origin;;2026-12-18;thibault
+A006;COM18683;Call;Confirm fabric samples arrived;;2026-11-30;francois

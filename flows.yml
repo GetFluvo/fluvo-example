@@ -167,6 +167,14 @@ flows:
           # re-run skips the messages that already exist instead of updating them.
           skip_existing: true
           headless: true
+      - run: import
+        id: activities
+        # Needs an import_res_id release with mail.activity support.
+        with:
+          connection_file: "{{ vars.conn }}"
+          filename: data/mail.activity.csv
+          model: mail.activity
+          headless: true
 
   # Translated products with an image gallery (needs website_sale for
   # product.image and is_published).
