@@ -169,7 +169,7 @@ flows:
           headless: true
       - run: import
         id: activities
-        # Needs an import_res_id release with mail.activity support.
+        # mail.activity support needs import_res_id 20.0.1.1.0 or later.
         with:
           connection_file: "{{ vars.conn }}"
           filename: data/mail.activity.csv

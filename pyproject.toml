@@ -34,7 +34,7 @@ dependencies = [
     "odoo-addon-import_metadata==20.0.*",
     # res_external_id on mail.message and ir.attachment: link chatter to a
     # record by its external id.
-    "odoo-addon-import_res_id==20.0.*",
+    "odoo-addon-import_res_id>=20.0.1.1.0,<20.1",
 ]
 # `addons/` is for this project's own addons; third-party addons come from PyPI.
 addons_dirs = ["addons"]

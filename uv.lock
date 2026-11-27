@@ -713,7 +713,7 @@ requires-dist = [
     { name = "fluvo", extras = ["excel", "flows", "images"], git = "https://github.com/GetFluvo/fluvo?branch=master" },
     { name = "odoo", git = "https://github.com/OCA/OCB?branch=20.0" },
     { name = "odoo-addon-import-metadata", specifier = "==20.0.*" },
-    { name = "odoo-addon-import-res-id", specifier = "==20.0.*" },
+    { name = "odoo-addon-import-res-id", specifier = ">=20.0.1.1.0,<20.1" },
     { name = "odoo-addon-partner-title", specifier = "==20.0.*" },
     { name = "odoo-addon-product-template-attribute-value-xmlid", specifier = "==20.0.*" },
 ]
@@ -1569,13 +1569,13 @@ wheels = [
 
 [[package]]
 name = "odoo-addon-import-res-id"
-version = "20.0.1.0.0"
+version = "20.0.1.1.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "odoo" },
 ]
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c5/78/5230357474b50989f2808f7515331f282577984deb6f9974c518fdd0516e/odoo_addon_import_res_id-20.0.1.0.0-py3-none-any.whl", hash = "sha256:1e6337c91cbc4fb847eb90671c5cb14d1aa25d0292da64b2fcab89fc2aa4f966", size = 26258, upload-time = "2026-11-22T20:17:01.985Z" },
+    { url = "https://files.pythonhosted.org/packages/3a/e5/a82c09d9645bca8e391e131028e61d0c3d8303ce7ff42f5bc3cdd5fa4b2c/odoo_addon_import_res_id-20.0.1.1.0-py3-none-any.whl", hash = "sha256:be9a336638965bee88605f20eca6a85b5b246cd9e47eba0ccc0fd48434971c6d", size = 180919, upload-time = "2026-11-27T19:20:05.842Z" },
 ]
 
 [[package]]
