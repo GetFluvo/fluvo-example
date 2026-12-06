@@ -18,6 +18,9 @@ title_mapping = {
 supplier_mapping = {
     "id": mapper.m2o(SUPPLIER_PREFIX, "Company_ID"),
     "name": mapper.val("Company_Name"),
+    # Odoo 20 computes "is a company" from the VAT number: is_company itself is
+    # read-only, so a supplier without a VAT number is imported as a person.
+    "vat": mapper.val("VAT"),
     "phone": mapper.val("Phone"),
     "street": mapper.val("address1"),
     "city": mapper.val("city"),

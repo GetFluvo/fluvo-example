@@ -87,6 +87,13 @@ Records that Odoo rejects are written to `data/<env>/<model>_fail.csv` with the
 reason in the last column. Re-running the flow is safe: every record has an
 external id, so a second run updates instead of duplicating.
 
+Check the result with `./scripts/verify.sh`. It fails on any rejected record and
+runs `fluvo compare --fail-on-difference` for each area: Odoo against the
+generated files (matched on external id) and against the source files
+(`--map` for column names, `24,95` read as a number). The same script closes the
+CI run in `.github/workflows/ci.yml`, which boots Odoo 20 and loads everything
+from an empty database.
+
 What each flow shows:
 
 | Flow | Script | Shows |

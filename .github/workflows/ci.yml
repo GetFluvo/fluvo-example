@@ -1,0 +1,44 @@
+# Boots Odoo 20, runs the whole example and checks that Odoo holds what the
+# files say. This is what keeps the example working as Odoo and fluvo move.
+name: example
+
+on:
+  push:
+    branches: ["20.0"]
+  pull_request:
+    branches: ["20.0"]
+  workflow_dispatch:
+
+jobs:
+  load:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      COMPOSE: docker compose
+    steps:
+      - uses: actions/checkout@v4
+      - name: System libraries Odoo builds against
+        run: sudo apt-get update && sudo apt-get install -y libldap2-dev libsasl2-dev libpq-dev
+      - uses: astral-sh/setup-uv@v5
+        with:
+          enable-cache: true
+      - run: uv sync
+      - name: Database, API key, modules, languages
+        run: ./scripts/setup.sh
+      - name: Start Odoo
+        run: |
+          nohup uv run odoo server -c odoo.conf -d load --max-cron-threads=0 > odoo-run.log 2>&1 &
+          until curl -sf -o /dev/null http://127.0.0.1:20069/web/login; do sleep 2; done
+      - name: Transform
+        run: uv run sh transform.sh
+      - name: Load
+        run: uv run fluvo --flow-file flows.yml
+      - name: Verify
+        run: ./scripts/verify.sh
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs
+          path: |
+            odoo-*.log
+            data/test/*_fail.csv
