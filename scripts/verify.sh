@@ -40,7 +40,7 @@ generated() {  # label, model, file, fields, domain
 }
 generated "customers"         res.partner     res.partner.csv           name,city,zip,phone \
     "[('create_date', '<', '2017-01-01')]"   # they kept their 2016 creation dates
-generated "suppliers"         res.partner     res.partner.supplier.csv  name,city,zip,phone \
+generated "suppliers"         res.partner     res.partner.supplier.csv  name,city,zip,phone,vat \
     "[('is_company', '=', True), ('user_id', '!=', False)]"
 generated "product variants"  product.product product.product.csv       barcode,default_code,standard_price \
     "[('barcode', '!=', False)]"
